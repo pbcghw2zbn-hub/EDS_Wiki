@@ -19,11 +19,13 @@ nicht durch eine einfache Passwortabfrage:
   mit AES-256-GCM verschlüsselt. Der Schlüssel wird mit PBKDF2-SHA256 (600.000 Durchläufe) aus dem Passwort
   abgeleitet. Auch die Dateinamen sind verschleiert. Der Klartext wird **nicht** veröffentlicht.
 - Im Browser entschlüsselt `public/assets/js/content-crypto.js` die Inhalte erst nach Eingabe des Passworts.
-- Das Passwort steht nirgends im Code, sondern nur im GitHub-Secret `WIKI_PASSWORD`.
+- Das Passwort kommt aus dem GitHub-Secret `WIKI_PASSWORD` (empfohlen) oder, falls keines angelegt ist,
+  aus der Datei `config/wiki-passwort.txt` im (privaten!) Repository. Diese Datei wird nicht veröffentlicht.
+  Ein Secret hat immer Vorrang. Mit Secret kann die Datei gelöscht werden.
 - Fehlt das Secret oder hat es weniger als 12 Zeichen, bricht die Veröffentlichung ab.
 
-**Passwort einrichten oder ändern:** Repository → *Settings → Secrets and variables → Actions* →
-`WIKI_PASSWORD` anlegen bzw. *Update*. Danach unter *Actions* → „Wiki veröffentlichen“ → *Run workflow*.
+**Passwort ändern:** einfach `config/wiki-passwort.txt` bearbeiten (auf GitHub: Datei öffnen → Stift) –
+oder sicherer: *Settings → Secrets and variables → Actions* → `WIKI_PASSWORD` anlegen bzw. *Update*. Danach unter *Actions* → „Wiki veröffentlichen“ → *Run workflow*.
 Nach einer Änderung sind alle Geräte automatisch abgemeldet.
 
 **Grenzen:** Alle nutzen dasselbe Passwort. Gibt es jemand weiter, hilft nur ein Passwortwechsel.

@@ -62,11 +62,17 @@ console.log(`✔ GitHub-Pages-Version in _site/ erstellt (Basis-Pfad "${base}", 
    Passwort kommt aus der Umgebungsvariable WIKI_PASSWORD (GitHub-Secret).
    Gegenstück zum Entschlüsseln im Browser: public/assets/js/content-crypto.js
    ------------------------------------------------------------------------ */
-const password = process.env.WIKI_PASSWORD || '';
+// Reihenfolge: 1. GitHub-Secret WIKI_PASSWORD (empfohlen)  2. Datei config/wiki-passwort.txt
+// Die Datei liegt außerhalb von public/ und wird NICHT veröffentlicht.
+let password = process.env.WIKI_PASSWORD || '';
+if (!password) {
+  try { password = (await readFile(join(ROOT, 'config', 'wiki-passwort.txt'), 'utf8')).trim(); } catch { /* keine Datei */ }
+  if (password) console.log('ℹ Passwort aus config/wiki-passwort.txt (ein GitHub-Secret WIKI_PASSWORD hätte Vorrang).');
+}
 if (!password) {
   if (process.env.REQUIRE_PASSWORD === '1') {
-    console.error('✖ Kein Wiki-Passwort gesetzt. Bitte unter Settings → Secrets and variables → Actions'
-      + ' ein Repository-Secret "WIKI_PASSWORD" anlegen. Es wurde nichts veröffentlicht.');
+    console.error('✖ Kein Wiki-Passwort gesetzt. Bitte ein Repository-Secret "WIKI_PASSWORD" anlegen'
+      + ' (Settings → Secrets and variables → Actions) oder config/wiki-passwort.txt füllen. Es wurde nichts veröffentlicht.');
     process.exit(1);
   }
   console.warn('⚠ Ohne WIKI_PASSWORD gebaut – Inhalte sind NICHT verschlüsselt.');
