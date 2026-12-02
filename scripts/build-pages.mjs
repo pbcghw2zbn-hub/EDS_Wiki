@@ -12,14 +12,16 @@
  *  2. In den HTML-Dateien werden Pfade wie "/assets/…" auf den Unterordner
  *     angepasst, z. B. "/EDS_Wiki/assets/…" (GitHub Pages veröffentlicht
  *     Projekte unter https://<konto>.github.io/<repository>/).
+ *  4. Mit WIKI_PASSWORD: alle Dateien aus content/ werden verschlüsselt (siehe unten).
  *  3. index.html wird zusätzlich als 404.html gespeichert. GitHub Pages kennt
  *     keine Weiterleitungen – so öffnet jede Adresse wie /wiki/... die App,
  *     und die App zeigt selbst an, ob es den Artikel gibt.
  *
  * JavaScript-Pfade passt die App selbst an (siehe BASE in assets/js/config.js).
  */
-import { cp, readdir, readFile, writeFile, rm } from 'node:fs/promises';
-import { join } from 'node:path';
+import { cp, readdir, readFile, writeFile, rm, mkdir } from 'node:fs/promises';
+import { join, relative, sep } from 'node:path';
+import { randomBytes, pbkdf2Sync, createCipheriv, createHmac } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
@@ -54,3 +56,60 @@ for await (const file of htmlFiles(OUT)) {
 await writeFile(join(OUT, '404.html'), await readFile(join(OUT, 'index.html'), 'utf8'));
 
 console.log(`✔ GitHub-Pages-Version in _site/ erstellt (Basis-Pfad "${base}", ${count} HTML-Dateien angepasst).`);
+
+/* ------------------------------------------------------------------------
+   Passwortschutz: Inhalte verschlüsseln
+   Passwort kommt aus der Umgebungsvariable WIKI_PASSWORD (GitHub-Secret).
+   Gegenstück zum Entschlüsseln im Browser: public/assets/js/content-crypto.js
+   ------------------------------------------------------------------------ */
+const password = process.env.WIKI_PASSWORD || '';
+if (!password) {
+  if (process.env.REQUIRE_PASSWORD === '1') {
+    console.error('✖ Kein Wiki-Passwort gesetzt. Bitte unter Settings → Secrets and variables → Actions'
+      + ' ein Repository-Secret "WIKI_PASSWORD" anlegen. Es wurde nichts veröffentlicht.');
+    process.exit(1);
+  }
+  console.warn('⚠ Ohne WIKI_PASSWORD gebaut – Inhalte sind NICHT verschlüsselt.');
+} else {
+  if (password.length < 12) {
+    console.error('✖ WIKI_PASSWORD ist zu kurz (mindestens 12 Zeichen). Es wurde nichts veröffentlicht.');
+    process.exit(1);
+  }
+  const ITERATIONS = 600000;
+  const salt = randomBytes(16);
+  const bits = pbkdf2Sync(password, salt, ITERATIONS, 64, 'sha256');
+  const aesKey = bits.subarray(0, 32);
+  const macKey = bits.subarray(32, 64);
+
+  const encrypt = (data) => {
+    const iv = randomBytes(12);
+    const c = createCipheriv('aes-256-gcm', aesKey, iv);
+    return Buffer.concat([iv, c.update(data), c.final(), c.getAuthTag()]);
+  };
+
+  const CONTENT = join(OUT, 'content');
+  const ENC = join(OUT, 'c');
+  await mkdir(ENC, { recursive: true });
+
+  async function* allFiles(dir) {
+    for (const e of await readdir(dir, { withFileTypes: true })) {
+      const p = join(dir, e.name);
+      if (e.isDirectory()) yield* allFiles(p); else yield p;
+    }
+  }
+  let n = 0;
+  for await (const file of allFiles(CONTENT)) {
+    const rel = relative(OUT, file).split(sep).join('/');           // z. B. "content/wiki.json"
+    const name = createHmac('sha256', macKey).update(rel).digest('hex').slice(0, 32);
+    await writeFile(join(ENC, name), encrypt(await readFile(file)));
+    n++;
+  }
+  await rm(CONTENT, { recursive: true, force: true });               // Klartext entfernen
+  await writeFile(join(ENC, 'meta.json'), JSON.stringify({
+    v: 1,
+    salt: salt.toString('base64'),
+    iterations: ITERATIONS,
+    check: encrypt(Buffer.from('EDS-Wiki-OK')).toString('base64'),
+  }));
+  console.log(`🔒 ${n} Inhaltsdateien verschlüsselt, Klartext aus _site/ entfernt.`);
+}

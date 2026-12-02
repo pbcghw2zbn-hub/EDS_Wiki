@@ -11,7 +11,7 @@
  * Es gibt hier KEIN eigenes Passwort im Code – ohne gültigen Schlüssel kann
  * niemand etwas ändern, auch wenn er diese Seite aufruft.
  */
-import { CONFIG, url } from '../config.js';
+import { CONFIG, url, stripBase } from '../config.js';
 import { GitHubClient, bytesToBase64 } from './github.js';
 import { renderMarkdown } from '../markdown.js';
 import { icon, ICONS } from '../icons.js';
@@ -252,9 +252,23 @@ const renderPreview = debounce(() => {
   const prev = $('#ed-preview');
   prev.innerHTML = html;
   // gerade hochgeladene Bilder sind noch nicht veröffentlicht → lokal anzeigen
-  $$('img', prev).forEach((img) => {
-    const blob = state.blobImages.get(img.getAttribute('src'));
-    if (blob) img.src = blob;
+  // Bilder direkt aus dem Repository laden (online liegen sie ggf. nur verschlüsselt)
+  $$('img', prev).forEach(async (img) => {
+    const src = img.getAttribute('src') || '';
+    if (!state.blobImages.has(src)) {
+      const rel = stripBase(src);
+      if (!rel.startsWith('/content/')) return;
+      state.blobImages.set(src, null); // nur einmal laden
+      try {
+        const b64 = await state.client.readBase64(ROOT + rel.slice(1));
+        if (!b64) return;
+        const ext = (rel.match(/\.(\w+)$/)?.[1] || 'png').toLowerCase();
+        const type = { svg: 'image/svg+xml', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp' }[ext] || 'image/png';
+        state.blobImages.set(src, `data:${type};base64,${b64}`);
+      } catch { return; }
+    }
+    const data = state.blobImages.get(src);
+    if (data) img.src = data;
   });
 }, 150);
 

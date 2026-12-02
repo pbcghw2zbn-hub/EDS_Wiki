@@ -10,11 +10,32 @@ und können direkt per Adresse geöffnet werden. Deshalb enthält dieses Projekt
 
 Der Schutz muss **vor** der Auslieferung jeder Datei greifen – also auf dem Server bzw. am Netlify-Rand („Edge“).
 
-## Bis dahin gilt
+## Aktuell eingerichtet: gemeinsames Wiki-Passwort (verschlüsselt)
 
-- **GitHub Pages bietet keinen Zugangsschutz.** Eine Pages-Seite ist immer öffentlich. Für echte Inhalte muss das Wiki auf einen Dienst mit serverseitigem Schutz (z. B. Netlify mit Edge Function, siehe unten).
+Auf GitHub Pages ist das Wiki mit **einem gemeinsamen Passwort** geschützt, und zwar durch **Verschlüsselung**,
+nicht durch eine einfache Passwortabfrage:
 
-- Nur öffentliche oder fiktive Inhalte (wie in dieser Beispielversion).
+- Beim Veröffentlichen (`scripts/build-pages.mjs`) werden alle Dateien aus `content/` (Navigation, Artikel, Bilder)
+  mit AES-256-GCM verschlüsselt. Der Schlüssel wird mit PBKDF2-SHA256 (600.000 Durchläufe) aus dem Passwort
+  abgeleitet. Auch die Dateinamen sind verschleiert. Der Klartext wird **nicht** veröffentlicht.
+- Im Browser entschlüsselt `public/assets/js/content-crypto.js` die Inhalte erst nach Eingabe des Passworts.
+- Das Passwort steht nirgends im Code, sondern nur im GitHub-Secret `WIKI_PASSWORD`.
+- Fehlt das Secret oder hat es weniger als 12 Zeichen, bricht die Veröffentlichung ab.
+
+**Passwort einrichten oder ändern:** Repository → *Settings → Secrets and variables → Actions* →
+`WIKI_PASSWORD` anlegen bzw. *Update*. Danach unter *Actions* → „Wiki veröffentlichen“ → *Run workflow*.
+Nach einer Änderung sind alle Geräte automatisch abgemeldet.
+
+**Grenzen:** Alle nutzen dasselbe Passwort. Gibt es jemand weiter, hilft nur ein Passwortwechsel.
+Ein schwaches Passwort könnte mit viel Rechenaufwand erraten werden, deshalb lang und ungewöhnlich wählen.
+Für besonders schützenswerte Daten (Schüler-, Gesundheits-, Personaldaten) ist das **nicht** ausreichend.
+Für persönliche Logins siehe unten (Microsoft 365 / E-Mail-Code).
+
+Das **GitHub-Repository muss privat bleiben**, denn dort liegen die Inhalte im Klartext.
+
+## Unabhängig vom Passwort gilt
+
+
 - Keine Namen, Telefonnummern, Zugangsdaten, Schüler- oder Gesundheitsdaten.
 - **GitHub-Repository privat stellen**, sobald echte Inhalte hinzukommen. Ein öffentliches Repo würde
   alle Artikel offenlegen – egal wie gut die Webseite geschützt ist. Netlify funktioniert auch mit privaten Repos.

@@ -16,6 +16,7 @@ import DOMPurify from '../vendor/purify.es.js';
 import { slugify, escapeHtml } from './utils.js';
 import { icon } from './icons.js';
 import { CONFIG, url as siteUrl, BASE } from './config.js';
+import { isEncrypted } from './content-crypto.js';
 
 marked.setOptions({ gfm: true, breaks: false });
 
@@ -109,6 +110,11 @@ export function renderMarkdown(md, fileUrl) {
   root.querySelectorAll('img').forEach((img) => {
     const src = img.getAttribute('src') || '';
     if (!/^(https?:|data:|\/)/.test(src)) img.src = new URL(src, base).pathname;
+    // Verschlüsselte Bilder erst nach dem Entschlüsseln laden (hydrateImages)
+    if (isEncrypted() && img.getAttribute('src').startsWith(siteUrl('/content/'))) {
+      img.dataset.src = img.getAttribute('src');
+      img.removeAttribute('src');
+    }
     img.loading = 'lazy';
     img.decoding = 'async';
     const title = img.getAttribute('title');

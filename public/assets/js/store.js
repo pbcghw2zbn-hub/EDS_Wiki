@@ -7,6 +7,7 @@
  * Navigation und Breadcrumbs aus.
  */
 import { CONFIG, url } from './config.js';
+import { fetchText } from './content-crypto.js';
 
 let manifest = null;
 const articles = new Map();   // key → Eintrag
@@ -15,9 +16,7 @@ const mdCache = new Map();
 
 export async function loadManifest() {
   if (manifest) return manifest;
-  const res = await fetch(CONFIG.manifestUrl, { cache: 'no-cache' });
-  if (!res.ok) throw new Error(`wiki.json konnte nicht geladen werden (${res.status})`);
-  manifest = await res.json();
+  manifest = JSON.parse(await fetchText(CONFIG.manifestUrl));
 
   for (const cat of manifest.categories || []) {
     const walk = (list = [], parents = []) => {
@@ -59,9 +58,7 @@ export function getNeighbors(entry) {
 /** Lädt den Markdown-Text eines Artikels (mit Zwischenspeicher). */
 export async function fetchMarkdown(entry) {
   if (mdCache.has(entry.file)) return mdCache.get(entry.file);
-  const res = await fetch(entry.file, { cache: 'no-cache' });
-  if (!res.ok) throw new Error(`Artikel-Datei fehlt: ${entry.file}`);
-  const text = await res.text();
+  const text = await fetchText(entry.file);
   mdCache.set(entry.file, text);
   return text;
 }

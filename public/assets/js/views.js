@@ -15,6 +15,7 @@ import { tokenize } from './search.js';
 import { escapeHtml, formatDate, storage, $, $$ } from './utils.js';
 import { icon } from './icons.js';
 import { CONFIG, url, stripBase } from './config.js';
+import { hydrateImages } from './content-crypto.js';
 
 const RECENT_KEY = 'wiki-recent';
 
@@ -211,6 +212,7 @@ export async function renderArticle(main, { params }) {
     </div>`;
 
   setupCopyButtons(main);
+  hydrateImages(main);
   setupScrollSpy(main);
   rememberVisit(entry.key);
   return { title: a.title, key: entry.key, catId: entry.category.id };

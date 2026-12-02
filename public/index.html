@@ -40,6 +40,9 @@
     <div class="topbar-actions">
       <!-- Platzhalter für späteren Login (nur Anzeige, KEIN Zugangsschutz!) -->
       <div class="user-slot" id="user-slot" hidden></div>
+      <button class="icon-btn" id="lock-btn" hidden aria-label="Abmelden" title="Abmelden">
+        <span data-icon="log-out"></span>
+      </button>
       <button class="icon-btn" id="theme-btn" aria-label="Farbschema wechseln">
         <span class="theme-icon-light" data-icon="moon"></span>
         <span class="theme-icon-dark" data-icon="sun"></span>
@@ -56,6 +59,25 @@
     <main id="main" class="main" tabindex="-1">
       <div class="loading">Wird geladen …</div>
     </main>
+  </div>
+
+  <!-- Passwort-Anmeldung (nur wenn das Wiki verschlüsselt veröffentlicht ist) -->
+  <div class="lock" id="lock" hidden>
+    <form class="lock-card" id="lock-form">
+      <img class="lock-logo" src="/assets/img/logo-zeichen.svg" alt="" width="106" height="60">
+      <h1>Schul-Wiki</h1>
+      <p>Eduard-Dietrich-Schule · nur für Schulmitglieder</p>
+      <label class="lock-field">
+        <span>Passwort</span>
+        <input type="password" id="lock-password" autocomplete="current-password" required>
+      </label>
+      <label class="lock-check">
+        <input type="checkbox" id="lock-remember">
+        <span>Angemeldet bleiben <small>(nur auf eigenen Geräten)</small></span>
+      </label>
+      <p class="lock-error" id="lock-error" role="alert" hidden></p>
+      <button class="btn btn-primary" id="lock-submit">Anmelden</button>
+    </form>
   </div>
 
   <!-- Such-Dialog (Strg/⌘ + K) -->

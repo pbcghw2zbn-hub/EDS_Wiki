@@ -86,6 +86,17 @@ export class GitHubClient {
     }
   }
 
+  /** Liest eine Datei als Base64 (z. B. Bilder für die Vorschau). null, wenn nicht vorhanden. */
+  async readBase64(file) {
+    try {
+      const d = await this.request('GET', `${this.contentPath(file)}?ref=${encodeURIComponent(this.branch)}`);
+      return (d.content || '').replace(/\s/g, '');
+    } catch (e) {
+      if (e.status === 404) return null;
+      throw e;
+    }
+  }
+
   /** Schreibt eine Datei (Text oder bereits Base64). Liefert neuen sha. */
   async writeFile(file, { text, base64, sha, message }) {
     const d = await this.request('PUT', this.contentPath(file), {

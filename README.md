@@ -15,6 +15,7 @@ Reines HTML, CSS und JavaScript, Inhalte in Markdown. Kein Framework, keine Date
 - Breadcrumbs, automatisches Inhaltsverzeichnis mit Hervorhebung des aktuellen Abschnitts
 - Tabellen, Bilder mit Bildunterschrift, Codeblöcke mit Kopieren-Knopf, Hinweisboxen
 - Startseite mit Suche, Kategorien, „Häufig besucht“ und „Zuletzt angesehen“
+- Passwortschutz: Inhalte werden beim Veröffentlichen verschlüsselt, Anmeldeseite mit Schul-Logo
 - 404-Seite für unbekannte Adressen und nicht vorhandene Artikel
 - Responsive für PC, Tablet, Smartphone; druckfreundlich
 - **Bearbeitungsmodus** unter `/bearbeiten/`: Artikel im Browser schreiben, mit Vorschau, Bild-Upload, neuen Artikeln und Kategorien. Speichert direkt in GitHub (siehe [docs/BEARBEITUNGSMODUS.md](docs/BEARBEITUNGSMODUS.md))
@@ -111,8 +112,11 @@ Das Wiki wird automatisch von GitHub veröffentlicht, ein zweiter Dienst ist nic
    `.github/workflows/pages.yml`: Inhalte prüfen → Seite bauen → veröffentlichen.
 3. Adresse: `https://<konto>.github.io/<repository>/`. Den Fortschritt siehst du im Reiter **Actions**.
 
+**Passwortschutz:** Beim Veröffentlichen werden alle Inhalte mit dem Wiki-Passwort verschlüsselt
+(Repository-Secret `WIKI_PASSWORD`). Ohne Passwort sieht man nur die Anmeldeseite. Details: [docs/ZUGANGSSCHUTZ.md](docs/ZUGANGSSCHUTZ.md).
+
 Hinweise:
-- Die Pages-Webseite ist **öffentlich erreichbar**, auch wenn das Repository privat ist. Nur fiktive/öffentliche Inhalte!
+- Ohne Secret `WIKI_PASSWORD` bricht die Veröffentlichung ab. So geht nie etwas unverschlüsselt online.
 - Für private Repositories braucht GitHub Pages einen GitHub-Tarif, der das unterstützt (z. B. über GitHub Education).
 - Eigene Domain: in den Actions-Variablen `BASE_PATH` auf `/` setzen.
 - Wie es technisch funktioniert, steht in `scripts/build-pages.mjs` (Pfade für den Unterordner, 404-Trick für saubere Adressen).

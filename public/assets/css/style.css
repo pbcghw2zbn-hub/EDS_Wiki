@@ -589,3 +589,35 @@ body.standalone { display: grid; place-items: center; min-height: 100vh; }
   .layout { display: block; }
   .main { padding: 0; }
 }
+
+/* ---------- Passwort-Anmeldung ---------- */
+[hidden] { display: none !important; }
+body.locked .layout, body.locked .search-trigger { visibility: hidden; }
+.lock {
+  position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; padding: 20px;
+  background:
+    radial-gradient(900px 400px at 10% 0%, var(--accent-soft), transparent 60%),
+    radial-gradient(700px 360px at 100% 100%, var(--accent-soft), transparent 70%),
+    var(--bg);
+}
+.lock-card {
+  width: 100%; max-width: 380px; padding: 36px 32px 30px;
+  display: flex; flex-direction: column; gap: 14px; text-align: center;
+  background: var(--bg); border: 1px solid var(--border); border-radius: 18px; box-shadow: var(--shadow-lg);
+  animation: pop-in .35s var(--ease) both;
+}
+.lock-logo { height: 56px; width: auto; margin: 0 auto 4px; }
+.lock-card h1 { margin: 0; font-size: 26px; letter-spacing: -.02em; }
+.lock-card > p { margin: -6px 0 6px; color: var(--text-muted); font-size: 14px; }
+.lock-field { display: flex; flex-direction: column; gap: 6px; text-align: left; font-size: 13px; font-weight: 600; color: var(--text-soft); }
+.lock-field input {
+  font: inherit; font-size: 16px; padding: 11px 14px; border-radius: 10px;
+  border: 1px solid var(--border-strong); background: var(--bg); color: var(--text);
+}
+.lock-field input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+.lock-check { display: flex; gap: 8px; align-items: flex-start; text-align: left; font-size: 14px; color: var(--text-soft); }
+.lock-check input { margin-top: 4px; accent-color: var(--accent); }
+.lock-check small { color: var(--text-muted); }
+.lock-error { margin: 0; padding: 8px 12px; border-radius: 8px; background: var(--danger-bg); color: var(--danger); font-size: 14px; }
+.lock-card .btn { justify-content: center; padding: 11px 16px; }
+.lock-card .btn:disabled { opacity: .65; cursor: progress; }

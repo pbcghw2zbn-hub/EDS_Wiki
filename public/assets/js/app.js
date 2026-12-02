@@ -21,6 +21,7 @@ import { attachSearch } from './search-ui.js';
 import { icon } from './icons.js';
 import { $, $$, storage, escapeHtml } from './utils.js';
 import { CONFIG, url, stripBase } from './config.js';
+import { detectMode, unlock, unlockFromStorage, lockAgain } from './content-crypto.js';
 
 const main = $('#main');
 const nav = $('#nav');
@@ -182,6 +183,43 @@ async function setupUser() {
   } catch { /* nicht angemeldet oder Endpunkt fehlt */ }
 }
 
+/* ---------- Passwort-Anmeldung ---------- */
+
+/** Zeigt die Anmeldeseite und wartet, bis das richtige Passwort eingegeben wurde. */
+function showLock() {
+  const lock = $('#lock');
+  const form = $('#lock-form');
+  const input = $('#lock-password');
+  const err = $('#lock-error');
+  const btn = $('#lock-submit');
+  lock.hidden = false;
+  document.body.classList.add('locked');
+  setTimeout(() => input.focus(), 50);
+
+  return new Promise((resolve) => {
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      err.hidden = true;
+      btn.disabled = true;
+      btn.textContent = 'Wird geprüft …';
+      try {
+        await unlock(input.value, $('#lock-remember').checked);
+        input.value = '';
+        lock.hidden = true;
+        document.body.classList.remove('locked');
+        resolve();
+      } catch (ex) {
+        err.textContent = ex.message;
+        err.hidden = false;
+        input.select();
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Anmelden';
+      }
+    });
+  });
+}
+
 /* ---------- Start ---------- */
 
 async function init() {
@@ -189,6 +227,14 @@ async function init() {
   $$('[data-icon]').forEach((el) => { el.innerHTML = icon(el.dataset.icon, { size: 18 }); });
   setupTheme();
   setupMobileNav();
+
+  // Passwortschutz: Ist das Wiki verschlüsselt veröffentlicht, erst entsperren
+  if ((await detectMode()) === 'encrypted') {
+    if (!(await unlockFromStorage())) await showLock();
+    const btn = $('#lock-btn');
+    btn.hidden = false;
+    btn.addEventListener('click', () => { lockAgain(); location.reload(); });
+  }
 
   try {
     const m = await loadManifest();
