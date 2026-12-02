@@ -20,6 +20,18 @@ export const CONFIG = {
    * Ist `enabled` true, fragt die App nur ab, WER angemeldet ist, um
    * den Namen und einen Abmelde-Link in der Kopfzeile anzuzeigen.
    */
+  /**
+   * Bearbeitungsmodus (/bearbeiten): Hier liegen die Wiki-Dateien auf GitHub.
+   * Gespeichert wird direkt in dieses Repository – GitHub prüft dabei,
+   * ob der eingegebene Zugangsschlüssel Schreibrechte hat.
+   */
+  github: {
+    owner: 'pbcghw2zbn-hub',
+    repo: 'EDS_Wiki',
+    branch: 'main',
+    contentRoot: 'public',   // Ordner im Repo, der /content enthält
+  },
+
   auth: {
     enabled: false,
     sessionEndpoint: '/auth/me',   // liefert z. B. { "name": "Max Muster", "email": "…" }

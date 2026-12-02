@@ -435,6 +435,7 @@ a.tag:hover { border-color: var(--accent); color: var(--accent); }
 .article-edit { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-size: 13px; color: var(--text-muted); margin-bottom: 18px; }
 .article-edit a { display: inline-flex; align-items: center; gap: 6px; color: var(--text-muted); }
 .article-edit a:hover { color: var(--accent); }
+.edit-links { display: inline-flex; flex-wrap: wrap; gap: 6px 16px; }
 .pager { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .pager a {
   display: flex; flex-direction: column; gap: 2px; padding: 14px 16px;

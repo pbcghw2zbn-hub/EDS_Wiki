@@ -74,7 +74,7 @@ function interceptLinks() {
   document.addEventListener('click', (e) => {
     const a = e.target.closest('a[href]');
     if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    if (a.target === '_blank' || a.hasAttribute('download')) return;
+    if (a.target === '_blank' || a.hasAttribute('download') || a.hasAttribute('data-external')) return;
     const url = new URL(a.href, location.href);
     if (url.origin !== location.origin) return;
     if (/^\/(content|assets)\//.test(url.pathname)) return; // Dateien normal öffnen

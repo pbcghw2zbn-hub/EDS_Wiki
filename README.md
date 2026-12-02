@@ -17,6 +17,7 @@ Reines HTML, CSS und JavaScript, Inhalte in Markdown. Kein Framework, keine Date
 - Startseite mit Suche, Kategorien, „Häufig besucht“ und „Zuletzt angesehen“
 - 404-Seite für unbekannte Adressen und nicht vorhandene Artikel
 - Responsive für PC, Tablet, Smartphone; druckfreundlich
+- **Bearbeitungsmodus** unter `/bearbeiten/`: Artikel im Browser schreiben, mit Vorschau, Bild-Upload, neuen Artikeln und Kategorien. Speichert direkt in GitHub (siehe [docs/BEARBEITUNGSMODUS.md](docs/BEARBEITUNGSMODUS.md))
 - Alle Bibliotheken lokal (kein CDN, keine Google Fonts, kein Tracking)
 
 ## Projektstruktur
@@ -26,6 +27,7 @@ schul-wiki/
 ├── netlify.toml              Netlify-Einstellungen (Ordner, Weiterleitungen, Sicherheits-Header)
 ├── package.json              Befehle: npm run dev / npm run check
 ├── docs/
+│   ├── BEARBEITUNGSMODUS.md  Anleitung zum Bearbeiten im Browser
 │   └── ZUGANGSSCHUTZ.md      Plan für den Microsoft-365-Login
 ├── scripts/
 │   ├── dev-server.mjs        Lokaler Testserver
@@ -34,10 +36,13 @@ schul-wiki/
     ├── index.html            Grundgerüst der App
     ├── 404.html              Fehlerseite
     ├── favicon.svg
+    ├── bearbeiten/index.html Bearbeitungsmodus
     ├── assets/
     │   ├── css/style.css     Komplettes Design (Farben oben als Variablen)
+    │   ├── css/editor.css    Design des Bearbeitungsmodus
     │   ├── js/
     │   │   ├── app.js        Start, Router, Such-Dialog, Dark Mode, Menü
+    │   │   ├── editor/       Bearbeitungsmodus (editor.js, github.js)
     │   │   ├── views.js      Seitentypen: Start, Kategorie, Artikel, Suche, 404
     │   │   ├── sidebar.js    Seitenleiste
     │   │   ├── markdown.js   Markdown → HTML (+ Hinweisboxen, Code, Tabellen …)
@@ -58,6 +63,8 @@ schul-wiki/
 ★ = Hier pflegt ihr die Inhalte. Am Code muss dafür nichts geändert werden.
 
 ## Inhalte bearbeiten
+
+**Am einfachsten:** im Bearbeitungsmodus unter `/bearbeiten/` (Anmeldung mit persönlichem GitHub-Zugangsschlüssel, siehe [docs/BEARBEITUNGSMODUS.md](docs/BEARBEITUNGSMODUS.md)). Alternativ direkt in den Dateien:
 
 **Neuer Artikel** – zwei Schritte:
 

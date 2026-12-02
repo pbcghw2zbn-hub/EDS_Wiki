@@ -190,7 +190,10 @@ export async function renderArticle(main, { params }) {
 
         <footer class="article-footer">
           <div class="article-edit">
-            ${editBase ? `<a href="${escapeHtml(editBase + entry.file.replace(/^\//, ''))}" target="_blank" rel="noopener">${icon('pencil', { size: 14 })} Diese Seite bearbeiten</a>` : '<span></span>'}
+            <span class="edit-links">
+              <a href="/bearbeiten/?artikel=${encodeURIComponent(entry.category.id)}/${encodeURIComponent(a.id)}" data-external>${icon('pencil', { size: 14 })} Diese Seite bearbeiten</a>
+              ${editBase ? `<a href="${escapeHtml(editBase + entry.file.replace(/^\//, ''))}" target="_blank" rel="noopener">${icon('external-link', { size: 14 })} auf GitHub</a>` : ''}
+            </span>
             ${a.updated ? `<span>Stand: ${formatDate(a.updated)}</span>` : ''}
           </div>
           <nav class="pager" aria-label="Weitere Artikel">

@@ -31,7 +31,7 @@
     X-Frame-Options = "DENY"
     Permissions-Policy = "camera=(), microphone=(), geolocation=()"
     # Nur eigene Dateien laden – keine externen Skripte, Schriften oder Tracker.
-    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://api.github.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
 
 # ---- Späterer Zugangsschutz (Microsoft 365) --------------------------------
 # Siehe docs/ZUGANGSSCHUTZ.md. Wenn die Edge Function fertig ist, hier aktivieren:

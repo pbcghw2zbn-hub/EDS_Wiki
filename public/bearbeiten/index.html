@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Bearbeitungsmodus · Schul-Wiki</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <script src="/assets/js/theme-init.js"></script>
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <link rel="stylesheet" href="/assets/css/editor.css">
+  <script type="module" src="/assets/js/editor/editor.js"></script>
+</head>
+<body class="editor-body">
+  <header class="topbar">
+    <a href="/" class="brand">
+      <span class="brand-logo" data-icon="pencil-line"></span>
+      <span class="brand-text">
+        <strong>Bearbeitungsmodus</strong>
+        <small>Schul-Wiki</small>
+      </span>
+    </a>
+    <div class="topbar-actions" style="margin-left:auto">
+      <span class="user-slot" id="ed-user" hidden></span>
+      <a class="btn btn-sm" href="/" id="ed-to-wiki"><span data-icon="eye"></span><span class="hide-sm">Zum Wiki</span></a>
+      <button class="btn btn-sm" id="ed-logout" hidden><span data-icon="log-out"></span><span class="hide-sm">Abmelden</span></button>
+      <button class="icon-btn" id="theme-btn" aria-label="Farbschema wechseln">
+        <span class="theme-icon-light" data-icon="moon"></span>
+        <span class="theme-icon-dark" data-icon="sun"></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Anmeldung -->
+  <main class="ed-login" id="ed-login" hidden>
+    <form class="ed-card" id="ed-login-form">
+      <span class="card-icon"><span data-icon="key-round"></span></span>
+      <h1>Anmelden zum Bearbeiten</h1>
+      <p>Gib deinen persönlichen <strong>GitHub-Zugangsschlüssel</strong> ein. Gespeichert wird direkt im Repository
+        <code id="ed-repo-name"></code>. GitHub prüft, ob du dort Schreibrechte hast.</p>
+      <label class="ed-field">
+        <span>Zugangsschlüssel (Token)</span>
+        <input type="password" id="ed-token" autocomplete="off" placeholder="github_pat_…" required>
+      </label>
+      <label class="ed-check">
+        <input type="checkbox" id="ed-remember">
+        <span>Auf diesem Gerät angemeldet bleiben <small>(nur auf eigenen Geräten!)</small></span>
+      </label>
+      <p class="ed-error" id="ed-login-error" hidden></p>
+      <button class="btn btn-primary" type="submit" id="ed-login-btn">Anmelden</button>
+      <details class="ed-help">
+        <summary>Wie bekomme ich einen Zugangsschlüssel?</summary>
+        <ol>
+          <li>Auf GitHub: <strong>Settings → Developer settings → Personal access tokens → Fine-grained tokens</strong> → <em>Generate new token</em>.</li>
+          <li>Name z. B. „Schul-Wiki“, Ablaufdatum wählen (z. B. 90 Tage).</li>
+          <li><strong>Repository access:</strong> <em>Only select repositories</em> → nur das Wiki-Repository.</li>
+          <li><strong>Permissions → Repository permissions → Contents:</strong> <em>Read and write</em>.</li>
+          <li>Token erzeugen, kopieren und hier einfügen. Niemals weitergeben!</li>
+        </ol>
+        <p>Wer bearbeiten soll, muss im Repository als Mitarbeiter eingeladen sein (Settings → Collaborators).</p>
+      </details>
+    </form>
+  </main>
+
+  <!-- Editor -->
+  <div class="ed-layout" id="ed-app" hidden>
+    <aside class="ed-sidebar">
+      <div class="ed-sidebar-actions">
+        <button class="btn btn-primary btn-sm" id="ed-new-article"><span data-icon="file-plus"></span>Neuer Artikel</button>
+        <button class="btn btn-sm" id="ed-new-cat" title="Neue Kategorie"><span data-icon="folder-plus"></span></button>
+      </div>
+      <input type="search" class="ed-filter" id="ed-filter" placeholder="Artikel filtern …" aria-label="Artikel filtern">
+      <nav id="ed-list"></nav>
+    </aside>
+
+    <main class="ed-main" id="ed-main">
+      <div class="ed-empty" id="ed-empty">
+        <span class="card-icon"><span data-icon="pencil-line"></span></span>
+        <h2>Artikel auswählen</h2>
+        <p>Wähle links einen Artikel zum Bearbeiten oder lege einen neuen an.</p>
+      </div>
+
+      <div class="ed-editor" id="ed-editor" hidden>
+        <div class="ed-path" id="ed-path"></div>
+        <div class="ed-meta">
+          <label class="ed-field ed-full"><span>Titel</span><input id="ed-title" required></label>
+          <label class="ed-field ed-full"><span>Kurzbeschreibung</span><input id="ed-desc"></label>
+          <label class="ed-field ed-full"><span>Stichworte <small>(mit Komma trennen)</small></span><input id="ed-tags"></label>
+        </div>
+
+        <div class="ed-toolbar" id="ed-toolbar" role="toolbar" aria-label="Formatierung">
+          <button data-fmt="h2" title="Überschrift"><span data-icon="heading-2"></span></button>
+          <button data-fmt="h3" title="Unterüberschrift"><span data-icon="heading-3"></span></button>
+          <button data-fmt="bold" title="Fett (Strg+B)"><span data-icon="bold"></span></button>
+          <button data-fmt="italic" title="Kursiv (Strg+I)"><span data-icon="italic"></span></button>
+          <span class="ed-sep"></span>
+          <button data-fmt="ul" title="Aufzählung"><span data-icon="list"></span></button>
+          <button data-fmt="ol" title="Nummerierte Liste"><span data-icon="list-ordered"></span></button>
+          <button data-fmt="link" title="Link"><span data-icon="link"></span></button>
+          <button data-fmt="table" title="Tabelle"><span data-icon="table"></span></button>
+          <button data-fmt="code" title="Codeblock"><span data-icon="code"></span></button>
+          <button data-fmt="tip" title="Hinweisbox"><span data-icon="lightbulb"></span></button>
+          <button data-fmt="image" title="Bild hochladen"><span data-icon="image"></span></button>
+          <input type="file" id="ed-image-input" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml" hidden>
+          <span class="ed-spacer"></span>
+          <div class="ed-tabs" role="tablist">
+            <button data-view="write" class="active">Schreiben</button>
+            <button data-view="split" class="hide-sm">Geteilt</button>
+            <button data-view="preview">Vorschau</button>
+          </div>
+        </div>
+
+        <div class="ed-panes view-split" id="ed-panes">
+          <textarea id="ed-text" spellcheck="true" aria-label="Artikeltext (Markdown)"></textarea>
+          <div class="ed-preview prose" id="ed-preview"></div>
+        </div>
+
+        <div class="ed-savebar">
+          <input id="ed-message" placeholder="Was wurde geändert? (optional)" aria-label="Änderungsnotiz">
+          <span class="ed-status" id="ed-status"></span>
+          <button class="btn btn-primary" id="ed-save"><span data-icon="save"></span>Speichern</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Dialog: neuer Artikel / neue Kategorie -->
+  <div class="modal" id="ed-dialog" hidden>
+    <div class="modal-backdrop" data-close-dialog></div>
+    <form class="modal-panel ed-dialog" id="ed-dialog-form" role="dialog" aria-modal="true"></form>
+  </div>
+
+  <div class="ed-toast" id="ed-toast" role="status" aria-live="polite"></div>
+</body>
+</html>
