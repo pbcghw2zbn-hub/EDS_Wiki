@@ -6,6 +6,7 @@
 import { ensureIndex, search } from './search.js';
 import { escapeHtml, debounce } from './utils.js';
 import { icon } from './icons.js';
+import { url } from './config.js';
 
 /**
  * @param {HTMLInputElement} input
@@ -64,7 +65,7 @@ export function attachSearch(input, resultsEl, { limit = 8, navigate, onEscape, 
       const q = input.value.trim();
       if (selected >= 0 && items[selected]) navigate(items[selected].getAttribute('href'));
       else if (items.length === 1) navigate(items[0].getAttribute('href'));
-      else if (q) navigate(`/suche?q=${encodeURIComponent(q)}`);
+      else if (q) navigate(url(`/suche?q=${encodeURIComponent(q)}`));
     } else if (e.key === 'Escape') {
       if (onEscape) onEscape();
       else { input.value = ''; resultsEl.innerHTML = ''; }

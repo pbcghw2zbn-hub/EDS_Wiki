@@ -11,7 +11,7 @@
  * Es gibt hier KEIN eigenes Passwort im Code – ohne gültigen Schlüssel kann
  * niemand etwas ändern, auch wenn er diese Seite aufruft.
  */
-import { CONFIG } from '../config.js';
+import { CONFIG, url } from '../config.js';
 import { GitHubClient, bytesToBase64 } from './github.js';
 import { renderMarkdown } from '../markdown.js';
 import { icon, ICONS } from '../icons.js';
@@ -107,7 +107,7 @@ function setupLogin() {
     if (state.dirty && !(await ask({ title: 'Abmelden?', text: 'Ungespeicherte Änderungen gehen verloren.', ok: 'Abmelden' }))) return;
     state.dirty = false;
     clearToken();
-    location.href = '/bearbeiten/';
+    location.href = url('/bearbeiten/');
   });
 }
 
@@ -214,7 +214,7 @@ async function openArticle(catId, artId) {
 
   state.current = { ...found, file, sha: data?.sha || null, isNew: false, metaBefore: metaOf(found.article) };
   fillEditor(data?.text ?? '');
-  history.replaceState(null, '', `/bearbeiten/?artikel=${catId}/${artId}`);
+  history.replaceState(null, '', url(`/bearbeiten/?artikel=${catId}/${artId}`));
 }
 
 function fillEditor(text) {
@@ -229,7 +229,7 @@ function fillEditor(text) {
   $('#ed-path').innerHTML = `
     ${[cat.title, ...parents.map((p) => p.title), article.title].map(escapeHtml).join(` ${icon('chevron-right', { size: 12 })} `)}
     <span class="ed-file">${escapeHtml(file)}${article.updated ? ` · Stand ${escapeHtml(article.updated)}` : ''}</span>`;
-  $('#ed-to-wiki').href = `/wiki/${cat.id}/${article.id}`;
+  $('#ed-to-wiki').href = url(`/wiki/${cat.id}/${article.id}`);
   state.dirty = !!state.current.isNew;
   setStatus(state.dirty ? 'Neu – noch nicht gespeichert' : '');
   renderList();
@@ -238,7 +238,7 @@ function fillEditor(text) {
 
 const renderPreview = debounce(() => {
   if (!state.current) return;
-  const { html } = renderMarkdown($('#ed-text').value, '/' + state.current.file.replace(new RegExp(`^${ROOT}`), ''));
+  const { html } = renderMarkdown($('#ed-text').value, url(state.current.file.replace(new RegExp(`^${ROOT}`), '')));
   const prev = $('#ed-preview');
   prev.innerHTML = html;
   // gerade hochgeladene Bilder sind noch nicht veröffentlicht → lokal anzeigen
@@ -340,7 +340,7 @@ async function uploadImage(file) {
   try {
     const base64 = bytesToBase64(await file.arrayBuffer());
     await state.client.writeFile(`${IMAGE_DIR}/${name}`, { base64, message: `Wiki: Bild ${name} hochgeladen` });
-    state.blobImages.set(`/content/bilder/${name}`, URL.createObjectURL(file));
+    state.blobImages.set(url(`/content/bilder/${name}`), URL.createObjectURL(file));
     const alt = file.name.replace(/\.\w+$/, '').replace(/[-_]+/g, ' ');
     insert($('#ed-text'), { block: `![${alt}](../../bilder/${name} "Bildunterschrift")` });
     toast('Bild hochgeladen und eingefügt.');
@@ -423,7 +423,7 @@ async function newArticleDialog() {
 
   const f = form.elements;
   let idTouched = false;
-  const updateUrl = () => { form.querySelector('[data-url]').textContent = `/wiki/${f.cat.value}/${f.id.value || '…'}`; };
+  const updateUrl = () => { form.querySelector('[data-url]').textContent = url(`/wiki/${f.cat.value}/${f.id.value || '…'}`); };
   f.title.addEventListener('input', () => { if (!idTouched) f.id.value = slugify(f.title.value); updateUrl(); });
   f.id.addEventListener('input', () => { idTouched = true; updateUrl(); });
   f.cat.addEventListener('change', () => { f.parent.innerHTML = parentOptions(f.cat.value); updateUrl(); });
@@ -451,7 +451,7 @@ async function newArticleDialog() {
     closeDialog();
     state.current = { cat, article, parents, list, file: `${ARTICLE_DIR}/${cat.id}/${id}.md`, sha: null, isNew: true, metaBefore: '' };
     fillEditor('Ein bis zwei Sätze: Worum geht es und für wen ist das wichtig?\n\n## Das Wichtigste in Kürze\n\n- Punkt 1\n- Punkt 2\n\n## Ablauf\n\n1. Erster Schritt\n2. Zweiter Schritt\n');
-    history.replaceState(null, '', `/bearbeiten/?artikel=${cat.id}/${id}`);
+    history.replaceState(null, '', url(`/bearbeiten/?artikel=${cat.id}/${id}`));
     $('#ed-text').focus();
   };
 }

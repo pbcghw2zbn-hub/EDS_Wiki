@@ -14,7 +14,7 @@ import { attachSearch } from './search-ui.js';
 import { tokenize } from './search.js';
 import { escapeHtml, formatDate, storage, $, $$ } from './utils.js';
 import { icon } from './icons.js';
-import { CONFIG } from './config.js';
+import { CONFIG, url, stripBase } from './config.js';
 
 const RECENT_KEY = 'wiki-recent';
 
@@ -28,7 +28,7 @@ function demoNotice() {
 function footer() {
   const site = getManifest().site || {};
   const links = (site.footerLinks || [])
-    .map((l) => `<a href="${escapeHtml(l.url)}">${escapeHtml(l.title)}</a>`).join('');
+    .map((l) => `<a href="${escapeHtml(/^https?:/.test(l.url) ? l.url : url(l.url))}">${escapeHtml(l.title)}</a>`).join('');
   return `<footer class="site-footer"><span>${escapeHtml(site.footerText || '')}</span>${links}</footer>`;
 }
 
@@ -90,7 +90,7 @@ export function renderHome(main, { navigate }) {
         <h2 class="section-title">${icon('compass', { size: 15 })} Kategorien</h2>
         <div class="card-grid">
           ${getCategories().map((c) => `
-            <a class="card" href="/wiki/${c.id}">
+            <a class="card" href="${url(`/wiki/${c.id}`)}">
               <span class="card-icon">${icon(c.icon || 'file-text', { size: 20 })}</span>
               <h3>${escapeHtml(c.title)}</h3>
               <p>${escapeHtml(c.description || '')}</p>
@@ -133,7 +133,7 @@ export function renderCategory(main, { params }) {
 
   main.innerHTML = `
     <div class="view category-page">
-      ${breadcrumbs([{ title: 'Start', url: '/' }, { title: cat.title }])}
+      ${breadcrumbs([{ title: 'Start', url: url('/') }, { title: cat.title }])}
       <header class="category-header">
         <span class="card-icon">${icon(cat.icon || 'file-text', { size: 24 })}</span>
         <div><h1>${escapeHtml(cat.title)}</h1><p>${escapeHtml(cat.description || '')}</p></div>
@@ -167,8 +167,8 @@ export async function renderArticle(main, { params }) {
     <div class="view article-layout">
       <article class="article">
         ${breadcrumbs([
-          { title: 'Start', url: '/' },
-          { title: entry.category.title, url: `/wiki/${entry.category.id}` },
+          { title: 'Start', url: url('/') },
+          { title: entry.category.title, url: url(`/wiki/${entry.category.id}`) },
           ...entry.parents.map((p) => ({ title: p.article.title, url: p.url })),
           { title: a.title },
         ])}
@@ -179,7 +179,7 @@ export async function renderArticle(main, { params }) {
             ${a.updated ? `<span>${icon('calendar', { size: 14 })} Aktualisiert am ${formatDate(a.updated)}</span>` : ''}
             <span>${icon('clock', { size: 14 })} ${minutes} Min. Lesezeit</span>
             ${a.tags?.length ? `<span class="tags">${a.tags.map((t) =>
-              `<a class="tag" href="/suche?q=${encodeURIComponent(t)}">${escapeHtml(t)}</a>`).join('')}</span>` : ''}
+              `<a class="tag" href="${url(`/suche?q=${encodeURIComponent(t)}`)}">${escapeHtml(t)}</a>`).join('')}</span>` : ''}
           </div>
           ${headings.length > 1 ? `<details class="toc-inline">
             <summary>${icon('list', { size: 16 })} Auf dieser Seite ${icon('chevron-right', { size: 15, cls: 'chevron' })}</summary>
@@ -191,7 +191,7 @@ export async function renderArticle(main, { params }) {
         <footer class="article-footer">
           <div class="article-edit">
             <span class="edit-links">
-              <a href="/bearbeiten/?artikel=${encodeURIComponent(entry.category.id)}/${encodeURIComponent(a.id)}" data-external>${icon('pencil', { size: 14 })} Diese Seite bearbeiten</a>
+              <a href="${url(`/bearbeiten/?artikel=${encodeURIComponent(entry.category.id)}/${encodeURIComponent(a.id)}`)}" data-external>${icon('pencil', { size: 14 })} Diese Seite bearbeiten</a>
               ${editBase ? `<a href="${escapeHtml(editBase + entry.file.replace(/^\//, ''))}" target="_blank" rel="noopener">${icon('external-link', { size: 14 })} auf GitHub</a>` : ''}
             </span>
             ${a.updated ? `<span>Stand: ${formatDate(a.updated)}</span>` : ''}
@@ -252,7 +252,7 @@ export function renderSearchPage(main, { query, navigate }) {
   const q = query.get('q') || '';
   main.innerHTML = `
     <div class="view search-page">
-      ${breadcrumbs([{ title: 'Start', url: '/' }, { title: 'Suche' }])}
+      ${breadcrumbs([{ title: 'Start', url: url('/') }, { title: 'Suche' }])}
       <h1>Suche</h1>
       <div class="search-box">
         ${icon('search', { size: 20 })}
@@ -265,7 +265,7 @@ export function renderSearchPage(main, { query, navigate }) {
   const ui = attachSearch(input, $('#page-results', main), {
     limit: 100, showCount: true, navigate,
     // Adresszeile mitführen, damit Suchergebnisse verlinkbar sind
-    onQuery: (val) => history.replaceState(null, '', val ? `/suche?q=${encodeURIComponent(val)}` : '/suche'),
+    onQuery: (val) => history.replaceState(null, '', url(val ? `/suche?q=${encodeURIComponent(val)}` : '/suche')),
   });
   if (q) ui.render();
   setTimeout(() => input.focus(), 50);
@@ -276,7 +276,7 @@ export function renderSearchPage(main, { query, navigate }) {
 
 export function renderNotFound(main, { missingFile } = {}) {
   // Vorschläge: Wörter aus der aufgerufenen Adresse als Suchbegriff
-  const guess = tokenize(decodeURIComponent(location.pathname).replace(/^\/wiki\//, '').replace(/[-/]/g, ' ')).join(' ');
+  const guess = tokenize(stripBase(decodeURIComponent(location.pathname)).replace(/^\/wiki\//, '').replace(/[-/]/g, ' ')).join(' ');
   main.innerHTML = `
     <div class="view notfound">
       <div class="notfound-code">404</div>
@@ -284,8 +284,8 @@ export function renderNotFound(main, { missingFile } = {}) {
       <p>Diesen Artikel gibt es (noch) nicht. Vielleicht wurde er umbenannt oder verschoben.</p>
       ${missingFile ? `<p><small>Technischer Hinweis: Die Datei <code>${escapeHtml(missingFile)}</code> fehlt.</small></p>` : ''}
       <div class="notfound-actions">
-        <a class="btn btn-primary" href="/">${icon('house', { size: 16 })} Zur Startseite</a>
-        <a class="btn" href="/suche${guess ? `?q=${encodeURIComponent(guess)}` : ''}">${icon('search', { size: 16 })} ${guess ? `Nach „${escapeHtml(guess)}“ suchen` : 'Wiki durchsuchen'}</a>
+        <a class="btn btn-primary" href="${url('/')}">${icon('house', { size: 16 })} Zur Startseite</a>
+        <a class="btn" href="${url('/suche')}${guess ? `?q=${encodeURIComponent(guess)}` : ''}">${icon('search', { size: 16 })} ${guess ? `Nach „${escapeHtml(guess)}“ suchen` : 'Wiki durchsuchen'}</a>
       </div>
     </div>`;
   return { title: 'Nicht gefunden', notFound: true };

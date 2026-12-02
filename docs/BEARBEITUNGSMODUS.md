@@ -44,7 +44,7 @@ Das Datum „Stand“ wird beim Speichern automatisch auf heute gesetzt.
 
 ## Wann ist die Änderung im Wiki sichtbar?
 
-- **Mit Netlify:** etwa eine Minute nach dem Speichern, automatisch.
+- **Mit GitHub Pages oder Netlify:** etwa eine Minute nach dem Speichern, automatisch.
 - **Ohne Netlify (lokal mit `npm run dev`):** Die Änderung ist sofort auf GitHub, euer lokaler Ordner
   aber noch nicht. Erst das Repository neu herunterladen bzw. `git pull`.
 - Der Bearbeitungsmodus selbst liest immer direkt von GitHub, zeigt also stets den neuesten Stand.

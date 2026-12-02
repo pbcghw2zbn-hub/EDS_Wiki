@@ -6,7 +6,7 @@
  * im selben Kategorie-Ordner; die Verschachtelung wirkt sich nur auf
  * Navigation und Breadcrumbs aus.
  */
-import { CONFIG } from './config.js';
+import { CONFIG, url } from './config.js';
 
 let manifest = null;
 const articles = new Map();   // key → Eintrag
@@ -28,7 +28,7 @@ export async function loadManifest() {
           category: cat,
           article: a,
           parents,
-          url: `/wiki/${cat.id}/${a.id}`,
+          url: url(`/wiki/${cat.id}/${a.id}`),
           file: a.file ? `${CONFIG.articleBase}/${a.file}` : `${CONFIG.articleBase}/${cat.id}/${a.id}.md`,
         };
         articles.set(key, entry);

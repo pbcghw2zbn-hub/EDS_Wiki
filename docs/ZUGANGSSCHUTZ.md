@@ -12,6 +12,8 @@ Der Schutz muss **vor** der Auslieferung jeder Datei greifen – also auf dem Se
 
 ## Bis dahin gilt
 
+- **GitHub Pages bietet keinen Zugangsschutz.** Eine Pages-Seite ist immer öffentlich. Für echte Inhalte muss das Wiki auf einen Dienst mit serverseitigem Schutz (z. B. Netlify mit Edge Function, siehe unten).
+
 - Nur öffentliche oder fiktive Inhalte (wie in dieser Beispielversion).
 - Keine Namen, Telefonnummern, Zugangsdaten, Schüler- oder Gesundheitsdaten.
 - **GitHub-Repository privat stellen**, sobald echte Inhalte hinzukommen. Ein öffentliches Repo würde

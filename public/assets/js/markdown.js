@@ -12,10 +12,10 @@
  *  - DOMPurify → entfernt gefährliches HTML (Skripte o. Ä.)
  */
 import { marked } from '../vendor/marked.esm.js';
-import DOMPurify from '../vendor/purify.es.mjs';
+import DOMPurify from '../vendor/purify.es.js';
 import { slugify, escapeHtml } from './utils.js';
 import { icon } from './icons.js';
-import { CONFIG } from './config.js';
+import { CONFIG, url as siteUrl, BASE } from './config.js';
 
 marked.setOptions({ gfm: true, breaks: false });
 
@@ -125,7 +125,9 @@ export function renderMarkdown(md, fileUrl) {
   root.querySelectorAll('a[href]').forEach((a) => {
     const href = a.getAttribute('href');
     if (a.classList.contains('heading-anchor') || href.startsWith('#') || href.startsWith('mailto:')) return;
-    const url = new URL(href, base);
+    // Absolute Wiki-Pfade (z. B. "/wiki/a/b") an den Basis-Pfad anpassen
+    if (href.startsWith('/') && !href.startsWith('//') && !href.startsWith(BASE)) a.setAttribute('href', siteUrl(href));
+    const url = new URL(a.getAttribute('href'), base);
     if (url.origin !== location.origin) {
       a.target = '_blank';
       a.rel = 'noopener noreferrer';
@@ -134,7 +136,7 @@ export function renderMarkdown(md, fileUrl) {
     }
     // Link auf eine andere .md-Datei → Wiki-URL
     const m = url.pathname.match(new RegExp(`^${CONFIG.articleBase}/([^/]+)/([^/]+)\\.md$`));
-    if (m) a.setAttribute('href', `/wiki/${m[1]}/${m[2]}${url.hash}`);
+    if (m) a.setAttribute('href', siteUrl(`/wiki/${m[1]}/${m[2]}${url.hash}`));
   });
 
   const words = (root.textContent || '').trim().split(/\s+/).length;

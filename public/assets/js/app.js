@@ -20,7 +20,7 @@ import { renderHome, renderCategory, renderArticle, renderSearchPage, renderNotF
 import { attachSearch } from './search-ui.js';
 import { icon } from './icons.js';
 import { $, $$, storage, escapeHtml } from './utils.js';
-import { CONFIG } from './config.js';
+import { CONFIG, url, stripBase } from './config.js';
 
 const main = $('#main');
 const nav = $('#nav');
@@ -38,7 +38,7 @@ let renderToken = 0;
 
 async function route() {
   const token = ++renderToken;
-  const path = decodeURIComponent(location.pathname);
+  const path = stripBase(decodeURIComponent(location.pathname));
   const match = ROUTES.map((r) => ({ r, m: path.match(r.pattern) })).find((x) => x.m);
   const ctx = {
     params: match?.m.groups || {},
@@ -77,7 +77,7 @@ function interceptLinks() {
     if (a.target === '_blank' || a.hasAttribute('download') || a.hasAttribute('data-external')) return;
     const url = new URL(a.href, location.href);
     if (url.origin !== location.origin) return;
-    if (/^\/(content|assets)\//.test(url.pathname)) return; // Dateien normal öffnen
+    if (/^\/(content|assets|bearbeiten)\//.test(stripBase(url.pathname))) return; // Dateien normal öffnen
 
     // Reiner Sprung innerhalb der Seite
     if (url.pathname === location.pathname && url.search === location.search && url.hash) {

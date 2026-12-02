@@ -5,6 +5,7 @@
 import { getCategories } from './store.js';
 import { escapeHtml, storage, $, $$ } from './utils.js';
 import { icon } from './icons.js';
+import { url } from './config.js';
 
 const STORAGE_KEY = 'wiki-nav-open';
 
@@ -15,13 +16,13 @@ export function renderSidebar(container) {
     <ul class="nav-list">
       ${list.map((a) => `
         <li>
-          <a href="/wiki/${catId}/${a.id}" data-key="${catId}/${a.id}">${escapeHtml(a.title)}</a>
+          <a href="${url(`/wiki/${catId}/${a.id}`)}" data-key="${catId}/${a.id}">${escapeHtml(a.title)}</a>
           ${a.children?.length ? renderList(catId, a.children) : ''}
         </li>`).join('')}
     </ul>`;
 
   container.innerHTML = `
-    <a href="/" class="nav-home" data-key="__home">${icon('house', { size: 16 })} Startseite</a>
+    <a href="${url('/')}" class="nav-home" data-key="__home">${icon('house', { size: 16 })} Startseite</a>
     <div class="nav-label">Kategorien</div>
     ${getCategories().map((cat) => `
       <div class="nav-group ${open.has(cat.id) ? 'open' : ''}" data-cat="${cat.id}">

@@ -24,12 +24,14 @@ Reines HTML, CSS und JavaScript, Inhalte in Markdown. Kein Framework, keine Date
 
 ```
 schul-wiki/
+├── .github/workflows/pages.yml  Automatische Veröffentlichung auf GitHub Pages
 ├── netlify.toml              Netlify-Einstellungen (Ordner, Weiterleitungen, Sicherheits-Header)
 ├── package.json              Befehle: npm run dev / npm run check
 ├── docs/
 │   ├── BEARBEITUNGSMODUS.md  Anleitung zum Bearbeiten im Browser
 │   └── ZUGANGSSCHUTZ.md      Plan für den Microsoft-365-Login
 ├── scripts/
+│   ├── build-pages.mjs       Baut die Version für GitHub Pages
 │   ├── dev-server.mjs        Lokaler Testserver
 │   └── check-content.mjs     Prüft wiki.json und Artikel (läuft auch bei jedem Deploy)
 └── public/                   ← nur dieser Ordner wird veröffentlicht
@@ -100,7 +102,22 @@ npm run check    # Inhalte prüfen
 
 > Einfach `index.html` doppelklicken funktioniert nicht – die Seite braucht einen Webserver.
 
-## Veröffentlichen (GitHub + Netlify)
+## Veröffentlichen mit GitHub Pages (eingerichtet)
+
+Das Wiki wird automatisch von GitHub veröffentlicht, ein zweiter Dienst ist nicht nötig:
+
+1. Repository → **Settings → Pages → Source: „GitHub Actions“** (einmalig).
+2. Jede Änderung auf `main` (auch aus dem Bearbeitungsmodus) startet den Workflow
+   `.github/workflows/pages.yml`: Inhalte prüfen → Seite bauen → veröffentlichen.
+3. Adresse: `https://<konto>.github.io/<repository>/`. Den Fortschritt siehst du im Reiter **Actions**.
+
+Hinweise:
+- Die Pages-Webseite ist **öffentlich erreichbar**, auch wenn das Repository privat ist. Nur fiktive/öffentliche Inhalte!
+- Für private Repositories braucht GitHub Pages einen GitHub-Tarif, der das unterstützt (z. B. über GitHub Education).
+- Eigene Domain: in den Actions-Variablen `BASE_PATH` auf `/` setzen.
+- Wie es technisch funktioniert, steht in `scripts/build-pages.mjs` (Pfade für den Unterordner, 404-Trick für saubere Adressen).
+
+## Alternativ: Veröffentlichen mit Netlify
 
 1. Auf GitHub ein neues Repository anlegen – **bei echten Inhalten unbedingt „Private“**.
 2. Den kompletten Projektordner hochladen (oder per `git push`).

@@ -2,12 +2,26 @@
  * config.js – Zentrale Einstellungen der Wiki-App.
  * Inhalte (Titel, Kategorien, Artikel) stehen NICHT hier, sondern in /content/wiki.json.
  */
+/**
+ * Basis-Pfad der Seite. Wird automatisch erkannt:
+ *   Netlify / lokal:  "/"
+ *   GitHub Pages:     "/EDS_Wiki/"   (Seite liegt in einem Unterordner)
+ * Alle internen Adressen werden mit url() gebildet, damit beides funktioniert.
+ */
+export const BASE = new URL('../../', import.meta.url).pathname;
+
+/** url('/wiki/a/b') → '/EDS_Wiki/wiki/a/b' (bzw. unverändert, wenn BASE "/") */
+export const url = (path = '/') => BASE + String(path).replace(/^\//, '');
+
+/** Entfernt BASE wieder: '/EDS_Wiki/wiki/a' → '/wiki/a' */
+export const stripBase = (path) => (path.startsWith(BASE) ? '/' + path.slice(BASE.length) : path);
+
 export const CONFIG = {
   /** Navigations- und Metadaten-Datei */
-  manifestUrl: '/content/wiki.json',
+  manifestUrl: url('/content/wiki.json'),
 
   /** Ordner der Markdown-Artikel: /content/artikel/<kategorie>/<artikel>.md */
-  articleBase: '/content/artikel',
+  articleBase: url('/content/artikel'),
 
   /** Wie viele "Zuletzt angesehen"-Einträge gespeichert werden (nur lokal im Browser) */
   recentLimit: 5,
@@ -34,7 +48,7 @@ export const CONFIG = {
 
   auth: {
     enabled: false,
-    sessionEndpoint: '/auth/me',   // liefert z. B. { "name": "Max Muster", "email": "…" }
-    logoutUrl: '/auth/logout',
+    sessionEndpoint: url('/auth/me'),   // liefert z. B. { "name": "Max Muster", "email": "…" }
+    logoutUrl: url('/auth/logout'),
   },
 };
