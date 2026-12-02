@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Wiki ist intern: Suchmaschinen sollen nichts indexieren -->
+  <meta name="robots" content="noindex, nofollow">
+  <title>Schul-Wiki</title>
+  <meta name="description" content="Internes Wiki unserer Schule">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <!-- Setzt Light/Dark Mode vor dem ersten Rendern (verhindert Aufblitzen) -->
+  <script src="/assets/js/theme-init.js"></script>
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <script type="module" src="/assets/js/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Zum Inhalt springen</a>
+
+  <header class="topbar">
+    <button class="icon-btn menu-btn" id="menu-btn" aria-label="Navigation öffnen" aria-controls="sidebar" aria-expanded="false">
+      <span data-icon="menu"></span>
+    </button>
+
+    <a href="/" class="brand">
+      <span class="brand-logo" data-icon="book-open"></span>
+      <span class="brand-text">
+        <strong id="brand-title">Schul-Wiki</strong>
+        <small id="brand-subtitle"></small>
+      </span>
+    </a>
+
+    <button class="search-trigger" id="search-trigger" aria-label="Wiki durchsuchen">
+      <span data-icon="search"></span>
+      <span class="search-trigger-text">Suchen …</span>
+      <kbd class="kbd">Strg K</kbd>
+    </button>
+
+    <div class="topbar-actions">
+      <!-- Platzhalter für späteren Login (nur Anzeige, KEIN Zugangsschutz!) -->
+      <div class="user-slot" id="user-slot" hidden></div>
+      <button class="icon-btn" id="theme-btn" aria-label="Farbschema wechseln">
+        <span class="theme-icon-light" data-icon="moon"></span>
+        <span class="theme-icon-dark" data-icon="sun"></span>
+      </button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar" aria-label="Wiki-Navigation">
+      <nav id="nav"></nav>
+    </aside>
+    <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+    <main id="main" class="main" tabindex="-1">
+      <div class="loading">Wird geladen …</div>
+    </main>
+  </div>
+
+  <!-- Such-Dialog (Strg/⌘ + K) -->
+  <div class="modal" id="search-modal" hidden>
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-label="Suche">
+      <div class="search-box">
+        <span data-icon="search"></span>
+        <input type="search" id="modal-search-input" placeholder="Artikel, Stichworte, Inhalte …" autocomplete="off">
+        <kbd class="kbd">Esc</kbd>
+      </div>
+      <div class="search-results" id="modal-search-results"></div>
+    </div>
+  </div>
+
+  <noscript>
+    <p style="padding:2rem">Bitte aktiviere JavaScript, um das Wiki zu nutzen.</p>
+  </noscript>
+</body>
+</html>

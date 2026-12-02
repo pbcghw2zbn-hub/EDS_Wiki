@@ -1,0 +1,41 @@
+# Netlify-Konfiguration für das Schul-Wiki
+# Doku: https://docs.netlify.com/configure-builds/file-based-configuration/
+
+[build]
+  # Nur dieser Ordner wird veröffentlicht (docs/ und scripts/ bleiben privat im Repo)
+  publish = "public"
+  # Prüft vor jeder Veröffentlichung, ob wiki.json und Markdown-Dateien zusammenpassen.
+  # Bei Fehlern bricht Netlify ab – die alte Version bleibt online.
+  command = "node scripts/check-content.mjs"
+
+# ---- Saubere Adressen für die Wiki-App ------------------------------------
+# /wiki/... und /suche werden von der App (index.html) dargestellt.
+# Alle anderen unbekannten Adressen bekommen automatisch public/404.html.
+[[redirects]]
+  from = "/wiki/*"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/suche"
+  to = "/index.html"
+  status = 200
+
+# ---- Sicherheits-Header ----------------------------------------------------
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    X-Frame-Options = "DENY"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+    # Nur eigene Dateien laden – keine externen Skripte, Schriften oder Tracker.
+    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+
+# ---- Späterer Zugangsschutz (Microsoft 365) --------------------------------
+# Siehe docs/ZUGANGSSCHUTZ.md. Wenn die Edge Function fertig ist, hier aktivieren:
+#
+# [[edge_functions]]
+#   path = "/*"
+#   function = "auth"
