@@ -1,25 +1,29 @@
 {
   "site": {
     "title": "Schul-Wiki",
-    "subtitle": "Musterschule am See",
-    "welcomeTitle": "Willkommen im Schul-Wiki",
+    "subtitle": "Eduard-Dietrich-Schule",
+    "welcomeTitle": "Willkommen im Wiki der Eduard-Dietrich-Schule",
     "welcomeText": "Alles Wichtige für den Schulalltag an einem Ort – von Abläufen über IT-Anleitungen bis zu Ansprechpersonen.",
     "demoNotice": "Beispielversion: Alle Inhalte sind fiktive Testdaten. Echte schulinterne Inhalte erst nach Einrichtung eines serverseitigen Zugangsschutzes einpflegen.",
-    "footerText": "© Musterschule am See (fiktiv)",
+    "footerText": "© Eduard-Dietrich-Schule Ratingen",
     "footerLinks": [
-      { "title": "Impressum", "url": "/wiki/erste-schritte/willkommen" },
-      { "title": "Datenschutz", "url": "/wiki/erste-schritte/willkommen" }
+      {
+        "title": "Impressum",
+        "url": "/wiki/erste-schritte/willkommen"
+      },
+      {
+        "title": "Datenschutz",
+        "url": "/wiki/erste-schritte/willkommen"
+      }
     ],
     "editBaseUrl": "https://github.com/pbcghw2zbn-hub/EDS_Wiki/edit/main/public/"
   },
-
   "featured": [
     "erste-schritte/willkommen",
     "schulalltag/krankmeldung",
     "it-medien/wlan-einrichten",
     "schulalltag/stundenzeiten"
   ],
-
   "categories": [
     {
       "id": "erste-schritte",
@@ -31,21 +35,31 @@
           "id": "willkommen",
           "title": "Willkommen",
           "description": "Was ihr in diesem Wiki findet und wie ihr euch zurechtfindet.",
-          "tags": ["Start", "Einführung"],
+          "tags": [
+            "Start",
+            "Einführung"
+          ],
           "updated": "2026-12-02"
         },
         {
           "id": "artikel-vorlage",
           "title": "Vorlage für neue Artikel",
           "description": "Kopiervorlage mit der empfohlenen Gliederung.",
-          "tags": ["Vorlage", "Bearbeiten"],
+          "tags": [
+            "Vorlage",
+            "Bearbeiten"
+          ],
           "updated": "2026-12-02",
           "children": [
             {
               "id": "markdown-beispiele",
               "title": "Markdown-Beispiele",
               "description": "Alle Formatierungen auf einen Blick: Tabellen, Bilder, Code, Hinweisboxen.",
-              "tags": ["Markdown", "Formatierung", "Hilfe"],
+              "tags": [
+                "Markdown",
+                "Formatierung",
+                "Hilfe"
+              ],
               "updated": "2026-12-02"
             }
           ]
@@ -62,14 +76,22 @@
           "id": "stundenzeiten",
           "title": "Stundenzeiten & Pausen",
           "description": "Wann welche Stunde beginnt und endet.",
-          "tags": ["Stundenplan", "Pausen", "Zeiten"],
+          "tags": [
+            "Stundenplan",
+            "Pausen",
+            "Zeiten"
+          ],
           "updated": "2026-12-02"
         },
         {
           "id": "krankmeldung",
           "title": "Krankmeldung",
           "description": "Ablauf bei Krankheit – Beispielprozess.",
-          "tags": ["Krankheit", "Abwesenheit", "Ablauf"],
+          "tags": [
+            "Krankheit",
+            "Abwesenheit",
+            "Ablauf"
+          ],
           "updated": "2026-12-02"
         }
       ]
@@ -84,7 +106,9 @@
           "id": "hausaufgaben",
           "title": "Hausaufgaben",
           "description": "Platzhalter-Artikel – hier eure Absprachen eintragen.",
-          "tags": ["Hausaufgaben"],
+          "tags": [
+            "Hausaufgaben"
+          ],
           "updated": "2026-12-02"
         }
       ]
@@ -99,7 +123,11 @@
           "id": "wlan-einrichten",
           "title": "WLAN einrichten",
           "description": "Schritt für Schritt ins (fiktive) Schul-WLAN.",
-          "tags": ["WLAN", "Internet", "Anleitung"],
+          "tags": [
+            "WLAN",
+            "Internet",
+            "Anleitung"
+          ],
           "updated": "2026-12-02"
         }
       ]
@@ -114,7 +142,10 @@
           "id": "ansprechpartner",
           "title": "Ansprechpersonen",
           "description": "Wer ist wofür zuständig? (Beispiel mit Rollen statt Namen)",
-          "tags": ["Kontakt", "Zuständigkeit"],
+          "tags": [
+            "Kontakt",
+            "Zuständigkeit"
+          ],
           "updated": "2026-12-02"
         }
       ]
