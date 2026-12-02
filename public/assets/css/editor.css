@@ -149,3 +149,11 @@
   .ed-savebar .btn { margin-left: auto; }
   .ed-card { padding: 24px 20px; }
 }
+
+/* Hinweis "Noch keinen Schlüssel?" auf der Anmeldeseite */
+.ed-steps {
+  display: flex; flex-direction: column; gap: 10px; padding: 14px;
+  border: 1px solid var(--border); border-radius: 10px; background: var(--accent-soft);
+}
+.ed-steps .btn { justify-content: center; }
+.ed-steps small { color: var(--text-soft); line-height: 1.5; }

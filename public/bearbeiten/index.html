@@ -40,8 +40,15 @@
       <h1>Anmelden zum Bearbeiten</h1>
       <p>Gib deinen persönlichen <strong>GitHub-Zugangsschlüssel</strong> ein. Gespeichert wird direkt im Repository
         <code id="ed-repo-name"></code>. GitHub prüft, ob du dort Schreibrechte hast.</p>
+      <div class="ed-steps">
+        <p><strong>Noch keinen Schlüssel?</strong> Den gibt es nicht fertig – du erstellst ihn einmalig selbst bei GitHub:</p>
+        <a class="btn" id="ed-create-token" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">
+          <span data-icon="key-round"></span>Schlüssel bei GitHub erstellen<span data-icon="external-link"></span></a>
+        <small>Im geöffneten Formular nur noch bei „Repository access“ <em>Only select repositories</em> → <strong id="ed-repo-short"></strong> wählen,
+          dann ganz unten <em>Generate token</em> klicken und den Schlüssel kopieren.</small>
+      </div>
       <label class="ed-field">
-        <span>Zugangsschlüssel (Token)</span>
+        <span>Zugangsschlüssel hier einfügen</span>
         <input type="password" id="ed-token" autocomplete="off" placeholder="github_pat_…" required>
       </label>
       <label class="ed-check">

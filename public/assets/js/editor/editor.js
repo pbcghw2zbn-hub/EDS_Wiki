@@ -80,6 +80,16 @@ function showLogin(error) {
   $('#ed-app').hidden = true;
   $('#ed-login').hidden = false;
   $('#ed-repo-name').textContent = `${GH.owner}/${GH.repo}`;
+  $('#ed-repo-short').textContent = GH.repo;
+  // Vorausgefülltes GitHub-Formular (Name, Konto, 90 Tage, Schreibrecht auf Inhalte)
+  const params = new URLSearchParams({
+    name: `Schul-Wiki ${new Date().toLocaleDateString('de-DE')}`,
+    description: `Bearbeitungsmodus ${GH.repo}`,
+    target_name: GH.owner,
+    expires_in: '90',
+    contents: 'write',
+  });
+  $('#ed-create-token').href = `https://github.com/settings/personal-access-tokens/new?${params}`;
   const err = $('#ed-login-error');
   err.hidden = !error;
   err.textContent = error || '';
